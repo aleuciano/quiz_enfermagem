@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Completo: Enfermagem em Cardiologia (100 Questões)</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e9ecef;
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+        }
+
+        /* Header */
+        .quiz-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quiz-title {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .score-board {
+            background-color: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--success);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Content */
+        .quiz-body {
+            padding: 30px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            max-height: 70vh;
+        }
+
+        .question-number {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px 20px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #f8f9fa;
+            border-color: var(--primary);
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--success);
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: var(--danger);
+            color: #721c24;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        /* Feedback Section */
+        .feedback-section {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #e2e3e5;
+            border-left: 5px solid #6c757d;
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+
+        .feedback-section.correct {
+            background-color: #d4edda;
+            border-left-color: var(--success);
+        }
+
+        .feedback-section.wrong {
+            background-color: #f8d7da;
+            border-left-color: var(--danger);
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        /* Footer / Buttons */
+        .quiz-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f8f9fa;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn-hint {
+            background-color: var(--warning);
+            color: #212529;
+        }
+
+        .btn-next {
+            background-color: var(--primary);
+            color: white;
+            display: none; /* Hidden initially */
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Hint Box */
+        .hint-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            border-radius: 5px;
+            display: none;
+            font-size: 0.95rem;
+            animation: slideDown 0.3s;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .quiz-body { padding: 20px; }
+            .question-text { font-size: 1.1rem; }
+            .quiz-footer { flex-direction: column; gap: 10px; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="quiz-header">
+        <h1 class="quiz-title">Simulado de Enfermagem (100 Questões)</h1>
+        <div class="score-board">Pontos: <span id="score">0</span></div>
+    </div>
+    
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <!-- Tela do Quiz -->
+    <div class="quiz-body" id="quiz-screen">
+        <div class="question-number" id="question-number">Questão 1 de 100</div>
+        <div class="question-text" id="question-text">Carregando pergunta...</div>
+        
+        <div class="options-grid" id="options-container">
+            <!-- Opções injetadas via JS -->
+        </div>
+
+        <div class="hint-box" id="hint-display">
+            <strong>Dica:</strong> <span id="hint-text"></span>
+        </div>
+
+        <div class="feedback-section" id="feedback-display">
+            <span class="feedback-title" id="feedback-title"></span>
+            <span id="feedback-rationale"></span>
+        </div>
+    </div>
+
+    <!-- Tela de Resultado -->
+    <div class="result-screen" id="result-screen">
+        <h2>Simulado Finalizado!</h2>
+        <p>Você completou todas as questões.</p>
+        <div class="result-score" id="final-score">0 / 100</div>
+        <p id="final-message"></p>
+        <button class="btn btn-next" style="display:inline-block;" onclick="location.reload()">Reiniciar Simulado</button>
+    </div>
+
+    <div class="quiz-footer" id="quiz-footer">
+        <button class="btn btn-hint" onclick="showHint()">💡 Ver Dica</button>
+        <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">Próxima Questão ➔</button>
+    </div>
+</div>
+
+<script>
+    const questionsData = [
+        // --- QUESTÕES INICIAIS (1-50) ---
+        {
+            q: "O que a Pressão Venosa Central (PVC) monitora diretamente?",
+            hint: "Refere-se ao 'retorno' do sangue venoso para o lado direito do coração.",
+            options: [
+                { text: "A pressão na artéria aorta.", correct: false, rationale: "A PVC é uma medida venosa, não arterial." },
+                { text: "A pressão no átrio direito e a pré-carga do ventrículo direito.", correct: true, rationale: "A PVC reflete o volume de sangue que retorna ao coração direito (pré-carga) e a pressão dentro do átrio direito." },
+                { text: "A força de contração do ventrículo esquerdo.", correct: false, rationale: "Isso é avaliado por ecocardiograma ou cateter de artéria pulmonar." },
+                { text: "A saturação de oxigênio periférica.", correct: false, rationale: "Isso é medido pela oximetria de pulso." }
+            ]
+        },
+        {
+            q: "Para a mensuração fidedigna da PVC, qual tipo de acesso venoso é obrigatório?",
+            hint: "O cateter precisa chegar perto do coração, em uma grande veia.",
+            options: [
+                { text: "Acesso Venoso Periférico calibroso.", correct: false, rationale: "Acessos periféricos não chegam ao átrio direito." },
+                { text: "Cateter Venoso Central (CVC).", correct: true, rationale: "A ponta do cateter deve estar na veia cava superior ou no átrio direito." },
+                { text: "Acesso arterial.", correct: false, rationale: "Mede pressão arterial média (PAM), não venosa." },
+                { text: "Cateter subcutâneo.", correct: false, rationale: "Não tem contato com o fluxo sanguíneo central." }
+            ]
+        },
+        {
+            q: "O que define fisiologicamente o Infarto Agudo do Miocárdio (IAM)?",
+            hint: "É a morte celular por falta de sangue.",
+            options: [
+                { text: "Necrose de parte do músculo cardíaco causada pela oclusão do fluxo sanguíneo.", correct: true, rationale: "IAM é a morte (necrose) do tecido por isquemia prolongada." },
+                { text: "Inflamação das artérias.", correct: false, rationale: "Isso é arterite." },
+                { text: "Aumento da frequência cardíaca.", correct: false, rationale: "Taquicardia." },
+                { text: "Incapacidade de bombear sangue.", correct: false, rationale: "Insuficiência Cardíaca." }
+            ]
+        },
+        {
+            q: "Qual a tríade diagnóstica do IAM?",
+            hint: "Dor, Eletro, Sangue.",
+            options: [
+                { text: "Clínica, ECG e Enzimas Cardíacas (Troponina).", correct: true, rationale: "O diagnóstico padrão ouro envolve sintomas, alterações elétricas e marcadores de necrose." },
+                { text: "Dor, Febre e Tosse.", correct: false, rationale: "Sintomas inespecíficos." },
+                { text: "Raio-X, Hemograma e Urina.", correct: false, rationale: "Não diagnosticam infarto." },
+                { text: "Palidez, Sudorese e Desmaio.", correct: false, rationale: "Sinais clínicos apenas." }
+            ]
+        },
+        {
+            q: "Qual cuidado é prioritário antes de administrar morfina no IAM?",
+            hint: "A morfina pode fazer parar de respirar.",
+            options: [
+                { text: "Verificar frequência respiratória.", correct: true, rationale: "Opióides causam depressão respiratória; não administrar se FR < 12 rpm." },
+                { text: "Verificar temperatura.", correct: false, rationale: "Não é crítico." },
+                { text: "Dar dieta.", correct: false, rationale: "Paciente deve ficar em jejum." },
+                { text: "Fazer tricotomia.", correct: false, rationale: "Não é prioridade." }
+            ]
+        },
+        // ... (Adicionando o restante das 50 primeiras questões resumidas para economizar espaço e focando nas novas) ...
+        { q: "Sintoma clássico de IAM?", hint: "Dor no peito.", options: [{text: "Dor torácica intensa irradiando para braço esquerdo.", correct: true, rationale: "Padrão clássico."}, {text: "Dor na perna.", correct: false, rationale: "Não."}, {text: "Cefaleia.", correct: false, rationale: "Não."}, {text: "Dor ao urinar.", correct: false, rationale: "Não."}] },
+        { q: "O que é Angina Instável?", hint: "Imprevisível.", options: [{text: "Dor imprevisível, em repouso, >20min.", correct: true, rationale: "Quadro grave, pré-infarto."}, {text: "Dor ao esforço que passa logo.", correct: false, rationale: "Angina Estável."}, {text: "Dor muscular.", correct: false, rationale: "Não."}, {text: "Gases.", correct: false, rationale: "Não."}] },
+        { q: "Via de administração da Nitroglicerina na crise?", hint: "Embaixo da língua.", options: [{text: "Sublingual.", correct: true, rationale: "Absorção rápida."}, {text: "Oral (engolir).", correct: false, rationale: "Lento."}, {text: "Venosa em bolus.", correct: false, rationale: "Risco hipotensão grave."}, {text: "Intramuscular.", correct: false, rationale: "Não indicada."}] },
+        { q: "Definição de Insuficiência Cardíaca (IC)?", hint: "Bomba fraca.", options: [{text: "Coração não bombeia sangue suficiente.", correct: true, rationale: "Falência da bomba."}, {text: "Coração bate rápido.", correct: false, rationale: "Taquicardia."}, {text: "Infarto.", correct: false, rationale: "Necrose."}, {text: "Válvula fechada.", correct: false, rationale: "Estenose."}] },
+        { q: "Sinais de IC Esquerda?", hint: "Pulmão.", options: [{text: "Congestão pulmonar, dispneia.", correct: true, rationale: "Sangue volta para o pulmão."}, {text: "Edema de pernas.", correct: false, rationale: "IC Direita."}, {text: "Ascite.", correct: false, rationale: "IC Direita."}, {text: "Hepatomegalia.", correct: false, rationale: "IC Direita."}] },
+        { q: "Sinais de IC Direita?", hint: "Corpo inchado.", options: [{text: "Edema de MMII, ascite, turgência jugular.", correct: true, rationale: "Congestão sistêmica."}, {text: "Edema pulmonar.", correct: false, rationale: "IC Esquerda."}, {text: "Tosse seca.", correct: false, rationale: "IC Esquerda."}, {text: "Ortopneia.", correct: false, rationale: "IC Esquerda."}] },
+        { q: "Função da Digoxina?", hint: "Força.", options: [{text: "Aumenta força de contração (inotrópico +).", correct: true, rationale: "Melhora o bombeamento."}, {text: "Diurético.", correct: false, rationale: "Não."}, {text: "Vasodilatador.", correct: false, rationale: "Não."}, {text: "Antibiótico.", correct: false, rationale: "Não."}] },
+        { q: "Cuidado antes da Digoxina?", hint: "Pulso.", options: [{text: "Verificar frequência cardíaca.", correct: true, rationale: "Não dar se < 60 bpm (bradicardia)."}, {text: "Verificar peso.", correct: false, rationale: "Não agudo."}, {text: "Verificar diurese.", correct: false, rationale: "Secundário."}, {text: "Verificar temperatura.", correct: false, rationale: "Não."}] },
+        { q: "Dieta para IC?", hint: "Sal.", options: [{text: "Hipossódica (pouco sal).", correct: true, rationale: "Evita retenção de líquidos."}, {text: "Hipercalórica.", correct: false, rationale: "Não."}, {text: "Rica em gordura.", correct: false, rationale: "Piora."}, {text: "Sem restrições.", correct: false, rationale: "Perigoso."}] },
+        { q: "O que é TVP?", hint: "Perna inchada.", options: [{text: "Trombose Venosa Profunda.", correct: true, rationale: "Coágulo em veia profunda."}, {text: "Traumatismo.", correct: false, rationale: "Não."}, {text: "Taquicardia.", correct: false, rationale: "Não."}, {text: "Tumor.", correct: false, rationale: "Não."}] },
+        { q: "Complicação grave da TVP?", hint: "Pulmão.", options: [{text: "Embolia Pulmonar (TEP).", correct: true, rationale: "Trombo vai para o pulmão."}, {text: "Infarto.", correct: false, rationale: "Arterial."}, {text: "AVC.", correct: false, rationale: "Raro direto."}, {text: "Caneira.", correct: false, rationale: "Não."}] },
+        { q: "Diferença Flebite x Tromboflebite?", hint: "Trombo.", options: [{text: "Tromboflebite tem coágulo associado.", correct: true, rationale: "Inflamação + Trombo."}, {text: "São iguais.", correct: false, rationale: "Não."}, {text: "Flebite é bactéria.", correct: false, rationale: "Nem sempre."}, {text: "Tromboflebite é arterial.", correct: false, rationale: "É venosa."}] },
+        { q: "Tríade de Virchow?", hint: "Causas trombose.", options: [{text: "Estase, Lesão endotelial, Hipercoagulabilidade.", correct: true, rationale: "Fatores de risco para TVP."}, {text: "Dor, calor, rubor.", correct: false, rationale: "Inflamação."}, {text: "Fome, frio, sede.", correct: false, rationale: "Não."}, {text: "HAS, DM, Obesidade.", correct: false, rationale: "Risco CV."}] },
+        { q: "O que é Aneurisma de Aorta?", hint: "Bolha.", options: [{text: "Dilatação anormal da parede da aorta.", correct: true, rationale: "Parede fraca dilata."}, {text: "Entupimento.", correct: false, rationale: "Oclusão."}, {text: "Infecção.", correct: false, rationale: "Aortite."}, {text: "Válvula ruim.", correct: false, rationale: "Não."}] },
+        { q: "O que é Dissecção de Aorta?", hint: "Rasgo.", options: [{text: "Rasgo na camada interna, separando as paredes.", correct: true, rationale: "Sangue disseca a parede."}, {text: "Aneurisma.", correct: false, rationale: "Dilatação."}, {text: "Coágulo.", correct: false, rationale: "Trombose."}, {text: "Estenose.", correct: false, rationale: "Estreitamento."}] },
+        { q: "Sintoma Dissecção Aorta?", hint: "Dor rasgando.", options: [{text: "Dor súbita, lancinante, irradiando para costas.", correct: true, rationale: "Sintoma clássico."}, {text: "Dor leve.", correct: false, rationale: "Não."}, {text: "Tosse.", correct: false, rationale: "Não."}, {text: "Febre.", correct: false, rationale: "Não."}] },
+        { q: "Função do Marca-passo?", hint: "Ritmo.", options: [{text: "Estimular o coração quando ritmo é lento/falho.", correct: true, rationale: "Mantém FC mínima."}, {text: "Filtrar sangue.", correct: false, rationale: "Rim."}, {text: "Dar choque forte.", correct: false, rationale: "Desfibrilador."}, {text: "Desentupir artéria.", correct: false, rationale: "Stent."}] },
+        { q: "Cuidado pós-implante MP?", hint: "Braço.", options: [{text: "Não elevar braço operado acima do ombro.", correct: true, rationale: "Evita deslocar eletrodo."}, {text: "Fazer musculação.", correct: false, rationale: "Proibido."}, {text: "Dormir de bruços.", correct: false, rationale: "Não."}, {text: "Molhar curativo.", correct: false, rationale: "Não."}] },
+        { q: "Veias para CVP?", hint: "Braço.", options: [{text: "Membros superiores, distais.", correct: true, rationale: "Melhor escolha."}, {text: "Pés.", correct: false, rationale: "Evitar."}, {text: "Pescoço.", correct: false, rationale: "Central."}, {text: "Artérias.", correct: false, rationale: "Não."}] },
+        { q: "Cateter Scalp?", hint: "Metal.", options: [{text: "Agulha metálica, curta duração.", correct: true, rationale: "Risco infiltração."}, {text: "Plástico.", correct: false, rationale: "Gelco."}, {text: "Central.", correct: false, rationale: "Não."}, {text: "Longa duração.", correct: false, rationale: "Não."}] },
+        { q: "Cateter Gelco?", hint: "Plástico.", options: [{text: "Cateter sobre agulha (teflon).", correct: true, rationale: "Fica só o plástico na veia."}, {text: "Metal.", correct: false, rationale: "Scalp."}, {text: "Central.", correct: false, rationale: "Não."}, {text: "Vidro.", correct: false, rationale: "Não."}] },
+        { q: "Contraindicação punção?", hint: "Fístula.", options: [{text: "Membro com Fístula AV ou Mastectomia.", correct: true, rationale: "Proteção da rede venosa."}, {text: "Tatuagem.", correct: false, rationale: "Não."}, {text: "Pele branca.", correct: false, rationale: "Não."}, {text: "Canhoto.", correct: false, rationale: "Não."}] },
+        { q: "Extravasamento?", hint: "Vesicante.", options: [{text: "Saída de droga vesicante para fora da veia.", correct: true, rationale: "Risco necrose."}, {text: "Saída de soro.", correct: false, rationale: "Infiltração."}, {text: "Sangue voltando.", correct: false, rationale: "Refluxo."}, {text: "Alergia.", correct: false, rationale: "Não."}] },
+        { q: "Cateter PICC?", hint: "Braço -> Coração.", options: [{text: "Central de Inserção Periférica.", correct: true, rationale: "Entra no braço, vai na cava."}, {text: "Curto.", correct: false, rationale: "Não."}, {text: "Metal.", correct: false, rationale: "Não."}, {text: "Arterial.", correct: false, rationale: "Não."}] },
+        { q: "Port-a-cath?", hint: "Implantado.", options: [{text: "Totalmente implantado sob a pele.", correct: true, rationale: "Uso oncológico longo prazo."}, {text: "Externo.", correct: false, rationale: "Não."}, {text: "Curto prazo.", correct: false, rationale: "Não."}, {text: "Perna.", correct: false, rationale: "Tórax."}] },
+        { q: "Técnica Seldinger?", hint: "Fio guia.", options: [{text: "Uso de fio-guia para passar cateter.", correct: true, rationale: "Mais seguro."}, {text: "Corte na pele.", correct: false, rationale: "Dissecção."}, {text: "Às cegas.", correct: false, rationale: "Perigoso."}, {text: "Sem luva.", correct: false, rationale: "Erro."}] },
+        { q: "Cuff de Dacron (Hickman)?", hint: "Trava.", options: [{text: "Barreira contra bactérias e fixação.", correct: true, rationale: "Fibrose segura o cateter."}, {text: "Enfeite.", correct: false, rationale: "Não."}, {text: "Filtro.", correct: false, rationale: "Não."}, {text: "Válvula.", correct: false, rationale: "Não."}] },
+        { q: "Prevenção infecção cateter?", hint: "Mãos.", options: [{text: "Higiene das mãos.", correct: true, rationale: "Principal medida."}, {text: "Antibiótico.", correct: false, rationale: "Não rotina."}, {text: "Troca diária.", correct: false, rationale: "Não."}, {text: "Luva sem lavar.", correct: false, rationale: "Erro."}] },
+        { q: "Flushing?", hint: "Lavagem.", options: [{text: "Lavar cateter com soro.", correct: true, rationale: "Mantém pérvio."}, {text: "Tirar cateter.", correct: false, rationale: "Não."}, {text: "Coletar sangue.", correct: false, rationale: "Não."}, {text: "Gelo.", correct: false, rationale: "Não."}] },
+        { q: "Resistência no cateter?", hint: "Não force.", options: [{text: "Não forçar, checar obstrução.", correct: true, rationale: "Risco embolia/ruptura."}, {text: "Forçar.", correct: false, rationale: "Perigo."}, {text: "Ar.", correct: false, rationale: "Perigo."}, {text: "Esquentar.", correct: false, rationale: "Não."}] },
+        { q: "Sinal de Godet?", hint: "Buraco dedo.", options: [{text: "Depressão na pele após compressão (edema).", correct: true, rationale: "Cacifo positivo."}, {text: "Som.", correct: false, rationale: "Não."}, {text: "Dor.", correct: false, rationale: "Não."}, {text: "Cor.", correct: false, rationale: "Não."}] },
+        { q: "O que é Estenose Aórtica?", hint: "Porta emperrada.", options: [{text: "Válvula aórtica estreitada/endurecida.", correct: true, rationale: "Dificulta saída do sangue do VE."}, {text: "Válvula não fecha.", correct: false, rationale: "Insuficiência."}, {text: "Válvula mitral.", correct: false, rationale: "Outra válvula."}, {text: "Infecção.", correct: false, rationale: "Não."}] },
+        { q: "Endocardite Infecciosa?", hint: "Bactéria na válvula.", options: [{text: "Infecção das válvulas/endocárdio.", correct: true, rationale: "Vegetações bacterianas."}, {text: "Infecção pulmão.", correct: false, rationale: "Pneumonia."}, {text: "Infecção pele.", correct: false, rationale: "Celulite."}, {text: "Infecção osso.", correct: false, rationale: "Osteomielite."}] },
+        { q: "Causa Febre Reumática?", hint: "Garganta.", options: [{text: "Amigdalite estreptocócica mal curada.", correct: true, rationale: "Reação autoimune afeta coração."}, {text: "Vírus.", correct: false, rationale: "Não."}, {text: "Trauma.", correct: false, rationale: "Não."}, {text: "Frio.", correct: false, rationale: "Não."}] },
+        { q: "Supra de ST no ECG?", hint: "Infarto grave.", options: [{text: "Lesão miocárdica aguda (IAM transmural).", correct: true, rationale: "Emergência total."}, {text: "Normal.", correct: false, rationale: "Não."}, {text: "Angina.", correct: false, rationale: "Infra ou normal."}, {text: "Potássio baixo.", correct: false, rationale: "Não."}] },
+        { q: "Eixo Flebostático?", hint: "Nível coração.", options: [{text: "4º espaço intercostal, linha axilar média.", correct: true, rationale: "Zero da pressão."}, {text: "Pescoço.", correct: false, rationale: "Não."}, {text: "Pé.", correct: false, rationale: "Não."}, {text: "Umbigo.", correct: false, rationale: "Não."}] },
+        { q: "Ortopneia?", hint: "Deitado falta ar.", options: [{text: "Dificuldade respirar deitado.", correct: true, rationale: "Típico IC."}, {text: "Dor joelho.", correct: false, rationale: "Não."}, {text: "Fome.", correct: false, rationale: "Não."}, {text: "Sono.", correct: false, rationale: "Não."}] },
+        { q: "AAS no IAM?", hint: "Afinar sangue.", options: [{text: "Antiagregante plaquetário.", correct: true, rationale: "Evita aumento do trombo."}, {text: "Dor.", correct: false, rationale: "Secundário."}, {text: "Diurético.", correct: false, rationale: "Não."}, {text: "Antibiótico.", correct: false, rationale: "Não."}] },
+        { q: "Angina Prinzmetal?", hint: "Espasmo.", options: [{text: "Espasmo coronariano.", correct: true, rationale: "Não é placa de gordura."}, {text: "Esforço.", correct: false, rationale: "Pode ser repouso."}, {text: "Inflamação.", correct: false, rationale: "Não."}, {text: "Infecciosa.", correct: false, rationale: "Não."}] },
+        { q: "Tratamento FV (Fibrilação Ventricular)?", hint: "Choque.", options: [{text: "Desfibrilação imediata.", correct: true, rationale: "Ritmo de parada chocável."}, {text: "Massagem apenas.", correct: false, rationale: "Choque é prioridade."}, {text: "Remédio.", correct: false, rationale: "Depois."}, {text: "Água.", correct: false, rationale: "Não."}] },
+        { q: "Potássio EV cuidado?", hint: "Lento.", options: [{text: "Diluir e infundir lento.", correct: true, rationale: "Bolus para o coração."}, {text: "Rápido.", correct: false, rationale: "Mata."}, {text: "Puro.", correct: false, rationale: "Mata."}, {text: "IM.", correct: false, rationale: "Necrose."}] },
+        { q: "Cateterismo Cardíaco?", hint: "Exame invasivo.", options: [{text: "Visualizar coronárias/câmaras.", correct: true, rationale: "Cineangiocoronariografia."}, {text: "Sonda urina.", correct: false, rationale: "Não."}, {text: "Sangue.", correct: false, rationale: "Não."}, {text: "Raio-X.", correct: false, rationale: "Não."}] },
+        { q: "Cuidados pós-cateterismo femoral?", hint: "Perna reta.", options: [{text: "Repouso absoluto, perna imobilizada, compressão.", correct: true, rationale: "Risco hemorragia."}, {text: "Andar.", correct: false, rationale: "Sangra."}, {text: "Dobrar perna.", correct: false, rationale: "Sangra."}, {text: "Calor.", correct: false, rationale: "Não."}] },
+        { q: "Síncope?", hint: "Desmaio.", options: [{text: "Perda transitória consciência.", correct: true, rationale: "Baixo fluxo cerebral."}, {text: "Dor.", correct: false, rationale: "Não."}, {text: "Vômito.", correct: false, rationale: "Não."}, {text: "Tosse.", correct: false, rationale: "Não."}] },
+        { q: "O que é Bradicardia?", hint: "Lento.", options: [{text: "FC < 60 bpm.", correct: true, rationale: "Ritmo lento."}, {text: "FC > 100.", correct: false, rationale: "Taqui."}, {text: "Normal.", correct: false, rationale: "60-100."}, {text: "Parada.", correct: false, rationale: "Zero."}] },
+        
+        // --- NOVAS QUESTÕES ADICIONADAS (51-100) ---
+        {
+            q: "Qual é o valor normal de referência da PVC (em cmH2O)?",
+            hint: "É uma pressão baixa.",
+            options: [
+                { text: "6 a 12 cmH2O.", correct: true, rationale: "Valores normais indicam normovolemia. (Em mmHg seria aprox 2-8)." },
+                { text: "20 a 30 cmH2O.", correct: false, rationale: "Indica hipervolemia/congestão grave." },
+                { text: "0 a 2 cmH2O.", correct: false, rationale: "Indica hipovolemia/desidratação." },
+                { text: "100 a 120 cmH2O.", correct: false, rationale: "Incompatível, pressão arterial sistêmica." }
+            ]
+        },
+        {
+            q: "O que indica uma PVC elevada (> 15-20 cmH2O)?",
+            hint: "Muito líquido ou coração fraco.",
+            options: [
+                { text: "Hipervolemia ou Falência de Ventrículo Direito.", correct: true, rationale: "Excesso de volume ou o coração não consegue bombear para frente, represando sangue." },
+                { text: "Desidratação grave.", correct: false, rationale: "Causaria PVC baixa." },
+                { text: "Hemorragia.", correct: false, rationale: "Causaria PVC baixa." },
+                { text: "Vasodilatação extrema.", correct: false, rationale: "Causaria PVC baixa." }
+            ]
+        },
+        {
+            q: "O que indica uma PVC baixa (< 5 cmH2O)?",
+            hint: "Falta líquido.",
+            options: [
+                { text: "Hipovolemia (desidratação, hemorragia).", correct: true, rationale: "Falta volume no sistema venoso para encher o átrio." },
+                { text: "Insuficiência Cardíaca Congestiva.", correct: false, rationale: "Geralmente aumenta a PVC." },
+                { text: "Tamponamento cardíaco.", correct: false, rationale: "Aumenta a PVC." },
+                { text: "Hiper-hidratação.", correct: false, rationale: "Aumenta a PVC." }
+            ]
+        },
+        {
+            q: "Qual a diferença entre Flebite Mecânica e Química?",
+            hint: "Causa do trauma.",
+            options: [
+                { text: "Mecânica é pelo movimento/calibre do cateter; Química é pela medicação irritante.", correct: true, rationale: "Mecânica = trauma físico na veia. Química = pH/osmolaridade da droga." },
+                { text: "Mecânica é bactéria; Química é vírus.", correct: false, rationale: "Isso seria flebite infecciosa." },
+                { text: "Química é por batida; Mecânica é por remédio.", correct: false, rationale: "Invertido." },
+                { text: "Não existe diferença.", correct: false, rationale: "Existe e muda a prevenção." }
+            ]
+        },
+        {
+            q: "O que caracteriza a Flebite Bacteriana?",
+            hint: "Sujeira/Germes.",
+            options: [
+                { text: "Falha na técnica asséptica ou contaminação do sistema.", correct: true, rationale: "Introdução de microrganismos no sítio de inserção." },
+                { text: "Remédio muito ácido.", correct: false, rationale: "Química." },
+                { text: "Cateter muito grosso.", correct: false, rationale: "Mecânica." },
+                { text: "Paciente se mexeu muito.", correct: false, rationale: "Mecânica." }
+            ]
+        },
+        {
+            q: "Qual a escala utilizada para avaliar a gravidade da Flebite?",
+            hint: "Escala padrão de enfermagem.",
+            options: [
+                { text: "Escala de Maddox ou INS.", correct: true, rationale: "Classifica de 0 (sem sintomas) a 4/5 (cordão fibroso, pus)." },
+                { text: "Escala de Glasgow.", correct: false, rationale: "Coma/Consciência." },
+                { text: "Escala de Braden.", correct: false, rationale: "Lesão por pressão." },
+                { text: "Escala de Morse.", correct: false, rationale: "Risco de queda." }
+            ]
+        },
+        {
+            q: "Sobre calibres de cateteres periféricos (G): qual é o mais grosso?",
+            hint: "A lógica é inversa: menor número = maior diâmetro.",
+            options: [
+                { text: "14G (Laranja).", correct: true, rationale: "É o mais calibroso, para grandes volumes/emergência." },
+                { text: "24G (Amarelo).", correct: false, rationale: "Fino, para neonato/idoso/veias frágeis." },
+                { text: "22G (Azul).", correct: false, rationale: "Médio/Fino." },
+                { text: "20G (Rosa).", correct: false, rationale: "Padrão adulto." }
+            ]
+        },
+        {
+            q: "Qual a cor padrão do cateter 24G (o mais fino para adultos)?",
+            hint: "Cor do sol.",
+            options: [
+                { text: "Amarelo.", correct: true, rationale: "Padrão universal de cores." },
+                { text: "Rosa.", correct: false, rationale: "20G." },
+                { text: "Verde.", correct: false, rationale: "18G." },
+                { text: "Cinza.", correct: false, rationale: "16G." }
+            ]
+        },
+        {
+            q: "O que é um cateter venoso central 'Mono-lúmen'?",
+            hint: "Mono = Um.",
+            options: [
+                { text: "Possui apenas uma via de acesso.", correct: true, rationale: "Bom para uma única infusão contínua." },
+                { text: "Possui três vias.", correct: false, rationale: "Triplo-lúmen." },
+                { text: "É feito de metal.", correct: false, rationale: "Não." },
+                { text: "É periférico.", correct: false, rationale: "Pode ser central." }
+            ]
+        },
+        {
+            q: "Para que serve a via 'Distal' de um CVC multilúmen?",
+            hint: "É a ponta final, maior fluxo, bom para medir pressão.",
+            options: [
+                { text: "Medida de PVC e infusão de grandes volumes/sangue.", correct: true, rationale: "Desemboca na ponta do cateter, ideal para monitorização." },
+                { text: "Apenas para antibiótico.", correct: false, rationale: "Pode ser usada, mas a função nobre é monitorização." },
+                { text: "Não deve ser usada.", correct: false, rationale: "Deve sim." },
+                { text: "Para nutrição parenteral exclusiva.", correct: false, rationale: "Geralmente usa-se a medial para NPT para não misturar." }
+            ]
+        },
+        {
+            q: "O que é Tamponamento Cardíaco?",
+            hint: "Coração espremido por sangue.",
+            options: [
+                { text: "Acúmulo de líquido/sangue no pericárdio comprimindo o coração.", correct: true, rationale: "Impede o enchimento do coração, causando choque obstrutivo. Emergência!" },
+                { text: "Entupimento da artéria.", correct: false, rationale: "Infarto." },
+                { text: "Uso de tampão nasal.", correct: false, rationale: "Não." },
+                { text: "Excesso de gases.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "Tríade de Beck (sinais de Tamponamento)?",
+            hint: "Pressão cai, som abafado, veia do pescoço salta.",
+            options: [
+                { text: "Hipotensão, Bulhas abafadas, Turgência Jugular.", correct: true, rationale: "Sinais clássicos de restrição cardíaca." },
+                { text: "Febre, dor, tosse.", correct: false, rationale: "Infecção." },
+                { text: "Hipertensão, taquicardia, dor.", correct: false, rationale: "Não." },
+                { text: "Cefaleia, vômito, rigidez nuca.", correct: false, rationale: "Meningite." }
+            ]
+        },
+        {
+            q: "No ECG, o que representa a Onda P?",
+            hint: "Primeira ondinha, átrios.",
+            options: [
+                { text: "Despolarização (contração) dos Átrios.", correct: true, rationale: "Início do ciclo cardíaco elétrico." },
+                { text: "Contração dos ventrículos.", correct: false, rationale: "Complexo QRS." },
+                { text: "Relaxamento dos ventrículos.", correct: false, rationale: "Onda T." },
+                { text: "Interferência.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "No ECG, o que representa o Complexo QRS?",
+            hint: "A parte grande e pontuda.",
+            options: [
+                { text: "Despolarização (contração) dos Ventrículos.", correct: true, rationale: "É a força principal de bombeamento." },
+                { text: "Átrios.", correct: false, rationale: "Onda P." },
+                { text: "Repolarização.", correct: false, rationale: "Onda T." },
+                { text: "Nada.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "O que é Assistolia?",
+            hint: "Linha reta.",
+            options: [
+                { text: "Ausência total de atividade elétrica (linha reta no monitor).", correct: true, rationale: "Parada cardíaca não chocável. Requer RCP e Adrenalina." },
+                { text: "Coração rápido.", correct: false, rationale: "Taquicardia." },
+                { text: "Coração irregular.", correct: false, rationale: "Arritmia." },
+                { text: "Choque elétrico.", correct: false, rationale: "Tratamento." }
+            ]
+        },
+        {
+            q: "O que é AESP (Atividade Elétrica Sem Pulso)?",
+            hint: "Tem onda no monitor, mas não tem pulso no pescoço.",
+            options: [
+                { text: "O monitor mostra ritmo, mas o paciente não tem pulso central.", correct: true, rationale: "O coração tem eletricidade mas não bombeia mecanicamente. É parada cardíaca." },
+                { text: "Paciente dormindo.", correct: false, rationale: "Tem pulso." },
+                { text: "Eletrodo solto.", correct: false, rationale: "Artefato." },
+                { text: "Bradicardia leve.", correct: false, rationale: "Tem pulso." }
+            ]
+        },
+        {
+            q: "Qual a droga vasopressora de escolha na Parada Cardíaca (PCR)?",
+            hint: "Aumenta a pressão e perfusão.",
+            options: [
+                { text: "Adrenalina (Epinefrina).", correct: true, rationale: "Aumenta a vasoconstrição periférica e fluxo coronariano." },
+                { text: "Dipirona.", correct: false, rationale: "Analgésico." },
+                { text: "Furosemida.", correct: false, rationale: "Diurético." },
+                { text: "Insulina.", correct: false, rationale: "Hormônio." }
+            ]
+        },
+        {
+            q: "Qual antiarrítmico é usado na PCR por FV/TV refratária?",
+            hint: "Começa com A.",
+            options: [
+                { text: "Amiodarona.", correct: true, rationale: "Estabiliza o ritmo cardíaco em casos de fibrilação resistente ao choque." },
+                { text: "Aspirina.", correct: false, rationale: "Antiplaquetário." },
+                { text: "Atropina.", correct: false, rationale: "Para bradicardia (não mais rotina em PCR)." },
+                { text: "Antibiótico.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "O que é um Marca-passo 'Unicameral'?",
+            hint: "Uma câmara.",
+            options: [
+                { text: "Possui apenas um cabo (eletrodo), no átrio OU ventrículo.", correct: true, rationale: "Estimula apenas uma câmara." },
+                { text: "Tem dois cabos.", correct: false, rationale: "Bicameral." },
+                { text: "É externo.", correct: false, rationale: "Não define câmaras." },
+                { text: "Não usa bateria.", correct: false, rationale: "Usa." }
+            ]
+        },
+        {
+            q: "O que é um Marca-passo 'Bicameral'?",
+            hint: "Duas câmaras.",
+            options: [
+                { text: "Possui dois cabos: um no átrio e um no ventrículo.", correct: true, rationale: "Simula o fisiológico: contrai átrio depois ventrículo." },
+                { text: "Apenas ventrículo.", correct: false, rationale: "Unicameral." },
+                { text: "Três cabos.", correct: false, rationale: "Ressincronizador." },
+                { text: "Sem fios.", correct: false, rationale: "Leadless (tecnologia nova, mas bicameral clássico tem fios)." }
+            ]
+        },
+        {
+            q: "Duração média da bateria de um marca-passo definitivo?",
+            hint: "Anos.",
+            options: [
+                { text: "6 a 12 anos (dependendo do uso).", correct: true, rationale: "Não é eterno, precisa trocar o gerador cirurgicamente." },
+                { text: "1 mês.", correct: false, rationale: "Muito pouco." },
+                { text: "Para sempre.", correct: false, rationale: "Não existe." },
+                { text: "24 horas.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "Sintoma de falha de bateria do marca-passo?",
+            hint: "Os sintomas antigos voltam.",
+            options: [
+                { text: "Tontura, bradicardia, síncope (retorno dos sintomas).", correct: true, rationale: "O coração volta a ficar lento sem o estímulo." },
+                { text: "Febre.", correct: false, rationale: "Infecção." },
+                { text: "Dor na perna.", correct: false, rationale: "Não." },
+                { text: "Fome excessiva.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "O que é Febre Reumática?",
+            hint: "Doença autoimune pós-faringite.",
+            options: [
+                { text: "Doença inflamatória pós-estreptocócica que afeta coração/articulações.", correct: true, rationale: "Principal causa de valvopatia adquirida jovem." },
+                { text: "Febre comum.", correct: false, rationale: "Não." },
+                { text: "Infecção urinária.", correct: false, rationale: "Não." },
+                { text: "Doença de velho.", correct: false, rationale: "Afeta crianças/jovens." }
+            ]
+        },
+        {
+            q: "Qual válvula é mais afetada na Febre Reumática?",
+            hint: "Fica do lado esquerdo.",
+            options: [
+                { text: "Válvula Mitral.", correct: true, rationale: "Estenose mitral é a sequela mais comum." },
+                { text: "Válvula Pulmonar.", correct: false, rationale: "Raro." },
+                { text: "Válvula Tricúspide.", correct: false, rationale: "Menos comum." },
+                { text: "Nenhuma.", correct: false, rationale: "Sempre afeta." }
+            ]
+        },
+        {
+            q: "Sintoma principal da Estenose Aórtica grave?",
+            hint: "Tríade clássica: Dor, Desmaio, Falta de ar.",
+            options: [
+                { text: "Angina, Síncope e Dispneia aos esforços.", correct: true, rationale: "O coração sofre para ejetar sangue, causando isquemia e baixo fluxo cerebral." },
+                { text: "Dor na perna.", correct: false, rationale: "Não." },
+                { text: "Febre.", correct: false, rationale: "Não." },
+                { text: "Diarreia.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "O que é Regurgitação Mitral?",
+            hint: "O sangue volta para o átrio.",
+            options: [
+                { text: "Refluxo de sangue do ventrículo esquerdo para o átrio esquerdo.", correct: true, rationale: "A válvula não fecha, sobrecarregando o átrio e o pulmão." },
+                { text: "Sangue vai para a aorta.", correct: false, rationale: "Isso é normal." },
+                { text: "Refluxo na veia cava.", correct: false, rationale: "Tricúspide." },
+                { text: "Estreitamento.", correct: false, rationale: "Estenose." }
+            ]
+        },
+        {
+            q: "O que é Balão Intra-aórtico (BIA)?",
+            hint: "Ajuda o coração a bombear.",
+            options: [
+                { text: "Dispositivo de assistência circulatória inserido na aorta.", correct: true, rationale: "Infla na diástole (nutre coronárias) e desinfla na sístole (facilita saída do sangue)." },
+                { text: "Balão de festa.", correct: false, rationale: "Não." },
+                { text: "Balão gástrico.", correct: false, rationale: "Para emagrecer." },
+                { text: "Stent.", correct: false, rationale: "Diferente." }
+            ]
+        },
+        {
+            q: "Posição de Trendelenburg?",
+            hint: "Pés para cima.",
+            options: [
+                { text: "Cabeça mais baixa que os pés.", correct: true, rationale: "Usada para aumentar retorno venoso ou passar CVC subclávia/jugular." },
+                { text: "Sentado.", correct: false, rationale: "Fowler." },
+                { text: "De lado.", correct: false, rationale: "Decúbito lateral." },
+                { text: "Em pé.", correct: false, rationale: "Ortostática." }
+            ]
+        },
+        {
+            q: "Por que usar Trendelenburg na passagem de CVC jugular?",
+            hint: "Veia gorda.",
+            options: [
+                { text: "Para ingurgitar a veia e prevenir embolia gasosa.", correct: true, rationale: "Aumenta a pressão na veia, facilitando a punção e evitando entrada de ar." },
+                { text: "Para o paciente dormir.", correct: false, rationale: "Não." },
+                { text: "Para esvaziar a veia.", correct: false, rationale: "Oposto." },
+                { text: "Para conforto.", correct: false, rationale: "É desconfortável." }
+            ]
+        },
+        {
+            q: "O que é 'Swan-Ganz'?",
+            hint: "Cateter amarelo longo.",
+            options: [
+                { text: "Cateter de Artéria Pulmonar para monitorização hemodinâmica avançada.", correct: true, rationale: "Mede pressões dentro do coração e débito cardíaco." },
+                { text: "Sonda nasogástrica.", correct: false, rationale: "Alimentação." },
+                { text: "Dreno de tórax.", correct: false, rationale: "Pulmão." },
+                { text: "Marca-passo.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "O que é Débito Cardíaco?",
+            hint: "Volume por minuto.",
+            options: [
+                { text: "Volume de sangue bombeado pelo coração em 1 minuto.", correct: true, rationale: "DC = Volume Sistólico x Frequência Cardíaca." },
+                { text: "Quanto o coração deve ao banco.", correct: false, rationale: "Piada." },
+                { text: "Volume de urina.", correct: false, rationale: "Débito urinário." },
+                { text: "Pressão arterial.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "Fator de risco modificável para doenças cardiovasculares?",
+            hint: "Você pode mudar.",
+            options: [
+                { text: "Tabagismo, Sedentarismo, Dieta.", correct: true, rationale: "Dependem do estilo de vida." },
+                { text: "Idade.", correct: false, rationale: "Não muda." },
+                { text: "Genética.", correct: false, rationale: "Não muda." },
+                { text: "Histórico familiar.", correct: false, rationale: "Não muda." }
+            ]
+        },
+        {
+            q: "Sinais de Choque Cardiogênico?",
+            hint: "Bomba falhou total.",
+            options: [
+                { text: "Hipotensão grave, taquicardia, pele fria, confusão mental.", correct: true, rationale: "Baixa perfusão tecidual por falha da bomba." },
+                { text: "Pressão alta e rosto vermelho.", correct: false, rationale: "Crise hipertensiva." },
+                { text: "Fome e sede.", correct: false, rationale: "Não." },
+                { text: "Febre alta.", correct: false, rationale: "Choque séptico (fase quente) ou infecção." }
+            ]
+        },
+        {
+            q: "Drogas inotrópicas (ex: Dobutamina) servem para?",
+            hint: "Força.",
+            options: [
+                { text: "Aumentar a força de contração do coração.", correct: true, rationale: "Usadas no choque cardiogênico e IC descompensada." },
+                { text: "Abaixar a pressão.", correct: false, rationale: "Vasodilatador." },
+                { text: "Acalmar.", correct: false, rationale: "Sedativo." },
+                { text: "Tirar dor.", correct: false, rationale: "Analgésico." }
+            ]
+        },
+        {
+            q: "Cuidados com paciente em uso de anticoagulante (Warfarina/Heparina)?",
+            hint: "Sangra fácil.",
+            options: [
+                { text: "Observar sangramentos (gengiva, urina), evitar injeção IM.", correct: true, rationale: "Risco de hemorragia. Monitorar coagulograma (TP/TTPA)." },
+                { text: "Dar aspirina junto.", correct: false, rationale: "Aumenta risco, só com ordem médica." },
+                { text: "Comer muito verde escuro (para Warfarina).", correct: false, rationale: "Vitamina K corta efeito da Warfarina." },
+                { text: "Não escovar dentes.", correct: false, rationale: "Usar escova macia." }
+            ]
+        },
+        {
+            q: "O que é Isquemia Cardíaca Silenciosa?",
+            hint: "Perigosa para diabéticos.",
+            options: [
+                { text: "Falta de oxigênio no coração sem dor percebida.", correct: true, rationale: "Comum em diabéticos e idosos (neuropatia mascara a dor)." },
+                { text: "Coração parado.", correct: false, rationale: "Assistolia." },
+                { text: "Coração barulhento.", correct: false, rationale: "Sopro." },
+                { text: "Não existe.", correct: false, rationale: "Existe e é grave." }
+            ]
+        },
+        {
+            q: "Validade do Equipo de soro contínuo (protocolo padrão)?",
+            hint: "Horas.",
+            options: [
+                { text: "72 a 96 horas.", correct: true, rationale: "Para reduzir risco de infecção (exceto sangue/lipídeos que é 24h ou menos)." },
+                { text: "24 horas.", correct: false, rationale: "Antigo, hoje 72h-96h para cristalóides." },
+                { text: "7 dias.", correct: false, rationale: "Muito tempo." },
+                { text: "12 horas.", correct: false, rationale: "Pouco." }
+            ]
+        },
+        {
+            q: "Validade do Equipo de NPT (Nutrição Parenteral)?",
+            hint: "Bactéria gosta de comida.",
+            options: [
+                { text: "24 horas.", correct: true, rationale: "Alto risco de crescimento bacteriano na solução nutritiva." },
+                { text: "72 horas.", correct: false, rationale: "Muito tempo." },
+                { text: "7 dias.", correct: false, rationale: "Erro grave." },
+                { text: "12 horas.", correct: false, rationale: "Pode ser, mas padrão é troca a cada bolsa (24h)." }
+            ]
+        },
+        {
+            q: "Manobra de Valsalva na retirada do CVC?",
+            hint: "Prender respiração e fazer força.",
+            options: [
+                { text: "Pedir para o paciente fazer força (soprar com boca fechada) ao puxar.", correct: true, rationale: "Aumenta pressão intratorácica e evita entrada de ar (embolia) pelo orifício." },
+                { text: "Respirar fundo e rápido.", correct: false, rationale: "Risco aspirar ar para veia." },
+                { text: "Tossir.", correct: false, rationale: "Não ideal." },
+                { text: "Dormir.", correct: false, rationale: "Não ajuda." }
+            ]
+        },
+        {
+            q: "O que é Curativo Oclusivo na retirada do CVC?",
+            hint: "Vedar.",
+            options: [
+                { text: "Cobrir com gaze e fita/tegaderm vedando a entrada de ar.", correct: true, rationale: "Evita embolia gasosa pelo trajeto até cicatrizar." },
+                { text: "Deixar aberto.", correct: false, rationale: "Risco infecção/embolia." },
+                { text: "Apenas band-aid.", correct: false, rationale: "Insuficiente." },
+                { text: "Algodão.", correct: false, rationale: "Gruda fibras." }
+            ]
+        },
+        {
+            q: "Sinais de Infecção de Corrente Sanguínea (Sepse por Cateter)?",
+            hint: "Sistêmico.",
+            options: [
+                { text: "Febre, calafrios, hipotensão sem outro foco.", correct: true, rationale: "Suspeitar sempre se paciente tem CVC." },
+                { text: "Fome.", correct: false, rationale: "Não." },
+                { text: "Dor no pé.", correct: false, rationale: "Não." },
+                { text: "Espirros.", correct: false, rationale: "Respiratório." }
+            ]
+        },
+        {
+            q: "Hemocultura: para que serve?",
+            hint: "Plantar sangue.",
+            options: [
+                { text: "Detectar bactérias no sangue.", correct: true, rationale: "Essencial para diagnóstico de sepse/endocardite." },
+                { text: "Ver anemia.", correct: false, rationale: "Hemograma." },
+                { text: "Ver coagulação.", correct: false, rationale: "Coagulograma." },
+                { text: "Ver tipo sanguíneo.", correct: false, rationale: "Tipagem." }
+            ]
+        },
+        {
+            q: "Como colher Hemocultura de CVC?",
+            hint: "Pares.",
+            options: [
+                { text: "Colher do cateter E de veia periférica (para comparar tempo).", correct: true, rationale: "Se a do cateter crescer bicho mais rápido que a periférica, o cateter é a fonte." },
+                { text: "Só do cateter.", correct: false, rationale: "Incompleto." },
+                { text: "Jogar a primeira amostra fora.", correct: false, rationale: "Não." },
+                { text: "Usar luva de procedimento.", correct: false, rationale: "Exige técnica asséptica rigorosa (luva estéril ou 'no touch')." }
+            ]
+        },
+        {
+            q: "Tempo de troca do curativo transparente do CVC?",
+            hint: "Dias.",
+            options: [
+                { text: "A cada 7 dias ou se sujo/solto.", correct: true, rationale: "Protocolo padrão para película semipermeável." },
+                { text: "Todo dia.", correct: false, rationale: "Desnecessário, aumenta risco." },
+                { text: "A cada 24h.", correct: false, rationale: "Apenas para curativo com gaze." },
+                { text: "Nunca.", correct: false, rationale: "Erro." }
+            ]
+        },
+        {
+            q: "Tempo de troca do curativo com Gaze do CVC?",
+            hint: "Menos tempo.",
+            options: [
+                { text: "A cada 24 a 48 horas.", correct: true, rationale: "Gaze não permite visualização e acumula umidade." },
+                { text: "7 dias.", correct: false, rationale: "Risco infecção." },
+                { text: "12 horas.", correct: false, rationale: "Muito frequente." },
+                { text: "Quando lembrar.", correct: false, rationale: "Erro." }
+            ]
+        },
+        {
+            q: "Clorexidina Alcoólica: uso?",
+            hint: "Melhor antisséptico.",
+            options: [
+                { text: "Antissepsia da pele antes da punção e troca de curativo.", correct: true, rationale: "Padrão ouro para prevenção de infecção de cateter." },
+                { text: "Lavar mão.", correct: false, rationale: "Sabão ou álcool gel." },
+                { text: "Limpar chão.", correct: false, rationale: "Não." },
+                { text: "Beber.", correct: false, rationale: "Tóxico." }
+            ]
+        },
+        {
+            q: "Posição do paciente com suspeita de Embolia Gasosa?",
+            hint: "Prender o ar no átrio.",
+            options: [
+                { text: "Trendelenburg e Decúbito Lateral Esquerdo.", correct: true, rationale: "Tenta prender a bolha de ar no ápice do ventrículo direito, evitando que vá para o pulmão (Durant maneuver)." },
+                { text: "Sentado.", correct: false, rationale: "Ar sobe pro cérebro." },
+                { text: "Em pé.", correct: false, rationale: "Não." },
+                { text: "Bruços.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "Cateter arterial (PAM): principal risco na manipulação?",
+            hint: "Sangue espirra.",
+            options: [
+                { text: "Hemorragia grave e desconexão.", correct: true, rationale: "Alta pressão no sistema. Risco de exsanguinação rápida." },
+                { text: "Flebite.", correct: false, rationale: "É artéria." },
+                { text: "Dor leve.", correct: false, rationale: "Menor problema." },
+                { text: "Coceira.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "Teste de Allen?",
+            hint: "Mão.",
+            options: [
+                { text: "Avaliar circulação colateral da mão antes de punção arterial radial.", correct: true, rationale: "Garante que a mão não vai necrosar se a artéria radial trombosar." },
+                { text: "Teste de visão.", correct: false, rationale: "Não." },
+                { text: "Teste de força.", correct: false, rationale: "Não." },
+                { text: "Teste de alergia.", correct: false, rationale: "Não." }
+            ]
+        },
+        {
+            q: "Definição de Choque?",
+            hint: "Falta sangue nos tecidos.",
+            options: [
+                { text: "Hipoperfusão tecidual sistêmica (falta de O2 nas células).", correct: true, rationale: "Definição clínica de choque." },
+                { text: "Susto grande.", correct: false, rationale: "Emocional." },
+                { text: "Choque elétrico.", correct: false, rationale: "Eletricidade." },
+                { text: "Pressão alta.", correct: false, rationale: "Geralmente é baixa (exceto fases iniciais)." }
+            ]
+        }
+    ];
+
+    // Estado do Quiz
+    let currentQuestion = 0;
+    let score = 0;
+    
+    // Elementos do DOM
+    const questionNumberEl = document.getElementById('question-number');
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackDisplay = document.getElementById('feedback-display');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackRationale = document.getElementById('feedback-rationale');
+    const nextBtn = document.getElementById('next-btn');
+    const scoreEl = document.getElementById('score');
+    const progressBar = document.getElementById('progress-bar');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const finalScoreEl = document.getElementById('final-score');
+    const finalMessageEl = document.getElementById('final-message');
+    const hintDisplay = document.getElementById('hint-display');
+    const hintText = document.getElementById('hint-text');
+    const quizFooter = document.getElementById('quiz-footer');
+
+    // Inicialização
+    function initQuiz() {
+        // Embaralhar as questões (opcional, remova se quiser ordem fixa)
+        // questionsData.sort(() => Math.random() - 0.5);
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = questionsData[currentQuestion];
+        
+        // Resetar interface
+        feedbackDisplay.style.display = 'none';
+        feedbackDisplay.className = 'feedback-section';
+        nextBtn.style.display = 'none';
+        hintDisplay.style.display = 'none';
+        
+        // Atualizar textos
+        questionNumberEl.textContent = `Questão ${currentQuestion + 1} de ${questionsData.length}`;
+        questionTextEl.textContent = q.q;
+        hintText.textContent = q.hint;
+        
+        // Atualizar barra de progresso
+        const progress = ((currentQuestion) / questionsData.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        // Gerar botões de opção
+        optionsContainer.innerHTML = '';
+        
+        // Embaralhar opções
+        const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+
+        shuffledOptions.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt.text;
+            btn.onclick = () => checkAnswer(opt, btn, shuffledOptions);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedOption, selectedBtn, allOptions) {
+        // Desabilitar todos os botões
+        const buttons = optionsContainer.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.disabled = true);
+
+        // Mostrar feedback
+        feedbackDisplay.style.display = 'block';
+        feedbackRationale.textContent = selectedOption.rationale;
+
+        if (selectedOption.correct) {
+            // Acertou
+            selectedBtn.classList.add('correct');
+            feedbackDisplay.classList.add('correct');
+            feedbackTitle.textContent = "Correto! 🎉";
+            score++;
+            scoreEl.textContent = score;
+        } else {
+            // Errou
+            selectedBtn.classList.add('wrong');
+            feedbackDisplay.classList.add('wrong');
+            feedbackTitle.textContent = "Incorreto.";
+            
+            // Mostrar qual era a certa
+            // Precisamos encontrar o botão que tem o texto da opção correta
+            // Como embaralhamos, varremos os dados originais dessa questão
+            const correctOptData = allOptions.find(o => o.correct);
+            
+            // Achar o botão correspondente no DOM
+            buttons.forEach(btn => {
+                if (btn.textContent === correctOptData.text) {
+                    btn.classList.add('correct');
+                }
+            });
+        }
+
+        // Mostrar botão de próximo
+        nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < questionsData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        quizScreen.style.display = 'none';
+        quizFooter.style.display = 'none';
+        resultScreen.style.display = 'block';
+        progressBar.style.width = '100%';
+        
+        finalScoreEl.textContent = `${score} / ${questionsData.length}`;
+        
+        const percentage = (score / questionsData.length) * 100;
+        if (percentage >= 90) {
+            finalMessageEl.textContent = "Excelente! Você está pronto para a prova!";
+        } else if (percentage >= 70) {
+            finalMessageEl.textContent = "Muito bom! Revise os pontos que errou.";
+        } else {
+            finalMessageEl.textContent = "Continue estudando. Use os flashcards para reforçar.";
+        }
+    }
+
+    function showHint() {
+        hintDisplay.style.display = 'block';
+    }
+
+    // Iniciar
+    initQuiz();
+
+</script>
+
+</body>
+</html>
